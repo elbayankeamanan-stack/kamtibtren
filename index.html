@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KAMTIBTREN — Sistem Keamanan & Ketertiban</title>
+<style>
+  :root{
+    --bg1:#1a3c2e; --bg2:#2c3e50; --bg3:#4b0082;
+    --btn1:#27ae60; --btn2:#8e44ad;
+    --card:#fff; --card-text:#111;
+    --glass: rgba(0,0,0,0.45);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));color:#fff;min-height:100vh}
+  header{padding:22px;text-align:center}
+  header h1{margin:0;font-size:34px;letter-spacing:1px;text-shadow:0 4px 16px rgba(0,0,0,0.4)}
+  header p{margin:6px 0 0;font-size:14px;opacity:0.95}
+
+  .wrap{max-width:980px;margin:18px auto;padding:0 16px}
+
+  .card{background:var(--card);color:var(--card-text);border-radius:var(--radius);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,0.35)}
+  .login-card{width:380px;margin:36px auto}
+  label{display:block;font-size:13px;margin-bottom:6px}
+  input[type=text], input[type=password], input[type=date], input[type=month], select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:140px}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{border:0;padding:10px 14px;border-radius:8px;background:linear-gradient(135deg,var(--btn1),var(--btn2));color:white;cursor:pointer;font-weight:700}
+  .small{font-size:13px;color:#666}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:middle}
+  th{background:#f7f7f7}
+  .center{text-align:center}
+  .tab-buttons{display:flex;gap:8px;margin-bottom:12px}
+  .tab{padding:8px 12px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer}
+  .active{background:linear-gradient(135deg,var(--btn2),var(--btn1));color:#fff;border:none}
+  .filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eee;color:#333;font-weight:700}
+  .muted{color:#666}
+  .right{margin-left:auto}
+  .center-td{width:150px;text-align:center}
+  .big-title{font-size:28px;font-weight:800;color:var(--bg3);text-align:center;padding:10px 0;margin-bottom:10px;text-shadow:0 2px 6px rgba(255,255,255,0.2)}
+  .pemberi-badge{background:#e6f7ea;padding:6px 10px;border-radius:6px;color:#1b5e20;font-weight:700;display:inline-block}
+  .hidden{display:none}
+  nav{background:var(--glass);backdrop-filter: blur(4px);padding:10px;border-radius:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  nav button{border:0;padding:8px 12px;border-radius:999px;font-weight:700;color:white;cursor:pointer;background:linear-gradient(135deg,var(--btn1),var(--btn2))}
+  nav .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .highlight-col{background:#e9f7ef}
+  .title-decor{display:block;text-align:center;font-weight:800;color:var(--bg3);font-size:20px;margin-bottom:8px}
+  .muted-2{color:#999;font-size:13px}
+  @media(max-width:760px){ .row{flex-direction:column} .login-card{width:92%} nav{padding:8px} table{font-size:13px} }
+</style>
+</head>
+<body>
+  <header>
+    <h1>KAMTIBTREN</h1>
+    <p class="muted-2">الْأَمْنُ وَالنِّظَام — Sistem Keamanan & Ketertiban</p>
+  </header>
+
+  <div class="wrap">
+
+    <!-- ========== LOGIN (awal, wajib) ========== -->
+    <section id="sec-login" class="card login-card">
+      <div class="big-title">⚜️ MASUK — ADMIN KEAMANAN ⚜️</div>
+      <label>Username</label>
+      <input id="inp-username" type="text" placeholder="masukkan username" autocomplete="username" />
+      <label>Password</label>
+      <input id="inp-password" type="password" placeholder="masukkan password" autocomplete="current-password" />
+      <div style="height:8px"></div>
+      <div class="actions">
+        <button class="btn" onclick="handleLogin()">Masuk</button>
+        <div style="margin-left:auto" class="muted-2">Gunakan akun admin untuk akses penuh.</div>
+      </div>
+      <p id="login-msg" style="color:#a00;font-size:13px;margin-top:8px"></p>
+    </section>
+
+    <!-- ========== MAIN UI (tersembunyi sampai login sukses) ========== -->
+    <section id="sec-main" class="hidden">
+
+      <!-- NAV -->
+      <nav>
+        <button onclick="navigate('dashboard')">Dashboard</button>
+        <button onclick="navigate('perizinan')">Perizinan</button>
+        <button onclick="navigate('kegiatan')">Kegiatan (Jangka Dekat)</button>
+        <button onclick="navigate('rekap')">Rekap / Taziran</button>
+        <button onclick="navigate('data')">Data Santri</button>
+
+        <div class="right">
+          <select id="sel-petugas" onchange="onPetugasChange()"></select>
+          <button onclick="doLogout()" style="background:#c0392b">Logout</button>
+        </div>
+      </nav>
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="card" style="margin-top:14px">
+        <div class="title-decor">⚜️ DASHBOARD UTAMA ⚜️</div>
+        <div class="row">
+          <div class="col card" style="padding:12px">
+            <div class="muted">Izin aktif</div>
+            <div style="font-size:20px;font-weight:800" id="stat-izin">0</div>
+          </div>
+          <div class="col card" style="padding:12px">
+            <div class="muted">Anak bermasalah (open)</div>
+            <div style="font-size:20px;font-weight:800" id="stat-anak-open">0</div>
+          </div>
+          <div class="col card" style="padding:12px">
+            <div class="muted">Dawuh belum selesai</div>
+            <div style="font-size:20px;font-weight:800" id="stat-dawuh-open">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERIZINAN -->
+      <section id="page-perizinan" class="card hidden" style="margin-top:14px">
+        <div class="big-title">⚜️ PERIZINAN SANTRI ⚜️</div>
+
+        <div class="row">
+          <div class="col">
+            <label>Nama Santri</label>
+            <input id="izin-nama" type="text" placeholder="Nama lengkap santri" />
+          </div>
+          <div class="col">
+            <label>Komplek</label>
+            <select id="izin-komplek">
+              <option value="">Pilih Komplek</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Kamar</label>
+            <input id="izin-kamar" type="text" placeholder="Nomor kamar" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Tanggal Izin</label>
+            <input id="izin-tgl" type="date" />
+          </div>
+          <div class="col">
+            <label>Tanggal Pulang</label>
+            <input id="izin-pulang" type="date" />
+          </div>
+          <div class="col">
+            <label>Disetujui Oleh (Petugas)</label>
+            <select id="izin-pemberi"></select>
+          </div>
+        </div>
+
+        <label>Alasan</label>
+        <textarea id="izin-alasan" placeholder="Alasan pulang..."></textarea>
+
+        <div class="actions" style="margin-top:8px">
+          <button class="btn" onclick="addIzin()">Simpan Izin</button>
+          <button class="btn" onclick="exportCSV('izin')">Unduh CSV</button>
+          <div style="margin-left:auto" class="muted-2">Data dikirim ke spreadsheet jika API tersedia.</div>
+        </div>
+
+        <h4 style="margin-top:14px">Daftar Izin (Terbaru)</h4>
+        <table id="tbl-izin">
+          <thead><tr><th>Nama</th><th>Komplek</th><th>Kamar</th><th>Tgl Izin</th><th>Tgl Pulang</th><th>Alasan</th><th>Disetujui Oleh</th><th class="center-td">Aksi</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- KEGIATAN -->
+      <section id="page-kegiatan" class="card hidden" style="margin-top:14px">
+        <div class="big-title">⚜️ KEGIATAN (JANGKA DEKAT) ⚜️</div>
+
+        <div class="tab-buttons">
+          <div id="btn-anak" class="tab active" onclick="switchKegiatanTab('anak')">Anak Bermasalah</div>
+          <div id="btn-dawuh" class="tab" onclick="switchKegiatanTab('dawuh')">Dawuhan / Arahan</div>
+        </div>
+
+        <div class="filter-row">
+          <label>Filter Komplek:</label>
+          <select id="filter-komplek" onchange="renderKegiatan()">
+            <option value="">Semua</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+          </select>
+          <label>Status:</label>
+          <select id="filter-status" onchange="renderKegiatan()"><option value="">Semua</option><option value="open">Belum</option><option value="done">Selesai</option></select>
+          <div class="right"><button class="btn" onclick="exportCSV('kegiatan')">Unduh CSV</button></div>
+        </div>
+
+        <!-- Anak -->
+        <div id="keg-anak">
+          <h4>Tambah Catatan Pelanggaran</h4>
+          <div class="row">
+            <div class="col"><input id="anak-nama" type="text" placeholder="Nama santri" /></div>
+            <div class="col"><select id="anak-komplek"><option value="">Komplek</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
+            <div class="col"><input id="anak-kamar" type="text" placeholder="Kamar" /></div>
+          </div>
+          <div class="row">
+            <div class="col"><input id="anak-tgl" type="date" /></div>
+            <div class="col"><input id="anak-pelanggaran" type="text" placeholder="Jenis pelanggaran" /></div>
+            <div class="col"><label>Status</label><select id="anak-status"><option value="open">Belum Dikerjakan</option><option value="done">Sudah Dikerjakan</option></select></div>
+          </div>
+          <label>Keterangan / tindakan</label><textarea id="anak-ket" placeholder="Catatan tindakan..."></textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn" onclick="addAnak()">Tambah</button></div>
+
+          <h4 style="margin-top:12px">Daftar Anak Bermasalah</h4>
+          <table id="tbl-anak">
+            <thead><tr><th>Nama</th><th>Komplek</th><th>Kamar</th><th>Tanggal</th><th>Pelanggaran</th><th>Status</th><th>Keterangan</th><th class="center-td">Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Dawuh -->
+        <div id="keg-dawuh" class="hidden">
+          <h4>Tambah Dawuhan / Arahan</h4>
+          <div class="row">
+            <div class="col"><input id="dawuh-tgl" type="date" /></div>
+            <div class="col"><select id="dawuh-sumber"><option>Komandan</option><option>Ketua Harian</option><option>Pengasuh</option><option>Lainnya</option></select></div>
+            <div class="col"><input id="dawuh-petugas" type="text" placeholder="Penanggung jawab (Ust.)" /></div>
+          </div>
+          <label>Isi Dawuhan</label><textarea id="dawuh-isi" placeholder="Isi arahan..."></textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn" onclick="addDawuh()">Tambah Dawuh</button></div>
+
+          <h4 style="margin-top:12px">Daftar Dawuhan</h4>
+          <table id="tbl-dawuh">
+            <thead><tr><th>Tanggal</th><th>Sumber</th><th>Isi</th><th>Petugas</th><th>Status</th><th class="center-td">Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- REKAP / TAZIRAN -->
+      <section id="page-rekap" class="card hidden" style="margin-top:14px">
+        <div class="big-title">⚜️ REKAP MINGGUAN & BULANAN (TAZIRAN) ⚜️</div>
+        <p class="muted-2">Impor file Excel/CSV dari Pangeran (sederhana: CSV). Abadikan data untuk rekap frekuensi taziran.</p>
+        <div class="row">
+          <div class="col">
+            <label>Impor file taziran (.csv)</label>
+            <input id="file-taziran" type="file" accept=".csv,.txt" />
+          </div>
+          <div class="col">
+            <label>Pilih Bulan (untuk rekap)</label>
+            <input id="rekap-bulan" type="month" />
+          </div>
+          <div class="col" style="align-self:end">
+            <div class="actions"><button class="btn" onclick="importTaziran()">Impor</button><button class="btn" onclick="generateRekap()">Tampilkan Rekap</button></div>
+          </div>
+        </div>
+        <div id="rekap-output" style="margin-top:12px"></div>
+      </section>
+
+      <!-- DATA SANTRI -->
+      <section id="page-data" class="card hidden" style="margin-top:14px">
+        <div class="big-title">⚜️ DATA SANTRI ⚜️</div>
+        <table id="tbl-data">
+          <thead><tr><th>Nama</th><th>Komplek</th><th>Kamar</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+    </section> <!-- end main -->
+
+  </div> <!-- end wrap -->
+
+<script>
+/* =========================
+   KAMTIBTREN v3.1 — Single-file app
+   - Login mandatory (sessionStorage)
+   - All pages contained and toggled
+   - Perizinan displays "Disetujui oleh" clearly
+   - LocalStorage for persistence, optional API endpoint
+   ========================= */
+
+/* ------------- CONFIG ------------- */
+// jika sudah punya Web App Google Script (akun keamanan), masukkan URL di bawah:
+const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbzM_U7Lh3L0cIpFu7OWZZpMw3ReLImVE0ITEjkRqxGqo48EzlEB-1ewAGRxE3a-nRbX/exec";
+
+// admin credential:
+const ADMIN_USER = "adminkeamanan";
+const ADMIN_PASS = "kamtibtren321";
+
+// daftar petugas (ditampilkan dengan prefiks "Ust.")
+const PETUGAS = [
+  "Ust. Dani Setiawan",
+  "Ust. M. Nauval Nurist",
+  "Ust. Ahmad Nursalim",
+  "Ust. Fadlun Maola Bintang Mahadewa",
+  "Ust. Bagus Maulana Mundzir",
+  "Ust. Feriyanto",
+  "Ust. Syarif Hidayat"
+];
+// storage keys
+const K_IZIN = "kamtib_izin_v31";
+const K_ANAK = "kamtib_anak_v31";
+const K_DAWUH = "kamtib_dawuh_v31";
+const K_TAZ = "kamtib_taz_v31";
+
+/* ------------- state ------------- */
+let state = {
+  user: null, // {username}
+  petugas: PETUGAS[0],
+  izin: JSON.parse(localStorage.getItem(K_IZIN) || "[]"),
+  anak: JSON.parse(localStorage.getItem(K_ANAK) || "[]"),
+  dawuh: JSON.parse(localStorage.getItem(K_DAWUH) || "[]"),
+  taz: JSON.parse(localStorage.getItem(K_TAZ) || "[]")
+};
+
+/* ------------- helpers ------------- */
+function $(id){return document.getElementById(id)}
+function hide(el){ if(!el) return; el.classList.add("hidden"); }
+function show(el){ if(!el) return; el.classList.remove("hidden"); }
+function esc(s){ if(s===null||s===undefined) return ""; return String(s).replace(/[&<>"'`=\/]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#47;','`':'&#96;','=':'&#61;'}[ch])); }
+function saveAll(){ localStorage.setItem(K_IZIN, JSON.stringify(state.izin)); localStorage.setItem(K_ANAK, JSON.stringify(state.anak)); localStorage.setItem(K_DAWUH, JSON.stringify(state.dawuh)); localStorage.setItem(K_TAZ, JSON.stringify(state.taz)); renderAll(); }
+
+/* ------------- Auth ------------- */
+function handleLogin(){
+  const u = $("inp-username").value.trim();
+  const p = $("inp-password").value;
+  const msg = $("login-msg");
+  msg.textContent = "";
+  if(u === ADMIN_USER && p === ADMIN_PASS){
+    state.user = {username:u};
+    sessionStorage.setItem("kamtib_user", JSON.stringify(state.user));
+    // set default petugas in session
+    sessionStorage.setItem("kamtib_petugas", PETUGAS[0]);
+    initAfterAuth();
+  } else {
+    msg.textContent = "Username / password salah.";
+  }
+}
+
+function checkSession(){
+  const s = sessionStorage.getItem("kamtib_user");
+  if(s){ state.user = JSON.parse(s); state.petugas = sessionStorage.getItem("kamtib_petugas") || PETUGAS[0]; initAfterAuth(); return true; }
+  return false;
+}
+
+function initAfterAuth(){
+  hide($("sec-login"));
+  show($("sec-main"));
+  // populate petugas select
+  const sel = $("sel-petugas");
+  sel.innerHTML = "";
+  PETUGAS.forEach(p=>{
+    const o = document.createElement("option"); o.value = p; o.textContent = p; sel.appendChild(o);
+  });
+  sel.value = state.petugas;
+  // populate pemberi select
+  const pSel = $("izin-pemberi");
+  pSel.innerHTML = '<option value="">-- Pilih Petugas --</option>';
+  PETUGAS.forEach(n=>{
+    const o = document.createElement("option"); o.value = n; o.textContent = n; pSel.appendChild(o);
+  });
+  // set default dates
+  const today = new Date().toISOString().slice(0,10);
+  $("izin-tgl").value = today; $("anak-tgl").value = today; $("dawuh-tgl").value = today;
+  // show dashboard
+  navigate("dashboard");
+  renderAll();
+}
+
+function doLogout(){
+  if(!confirm("Yakin ingin logout?")) return;
+  sessionStorage.removeItem("kamtib_user");
+  sessionStorage.removeItem("kamtib_petugas");
+  location.reload();
+}
+
+function onPetugasChange(){
+  state.petugas = $("sel-petugas").value;
+  sessionStorage.setItem("kamtib_petugas", state.petugas);
+}
+
+/* ------------- Navigation ------------- */
+function navigate(page){
+  // ensure logged in
+  if(!state.user) { alert("Harap login terlebih dahulu."); return; }
+  const pages = ["page-dashboard","page-perizinan","page-kegiatan","page-rekap","page-data"];
+  pages.forEach(id => hide($(id)));
+  show($( "page-" + page.replace("page-","").split("-")[0] ));
+  // render appropriate
+  if(page === "dashboard") renderStats();
+  if(page === "perizinan") renderIzinTable();
+  if(page === "kegiatan") renderKegiatan();
+  if(page === "rekap") renderTazPreview();
+  if(page === "data") renderDataSantri();
+}
+
+/* ------------- Perizinan ------------- */
+function addIzin(){
+  const nama = $("izin-nama").value.trim();
+  const komplek = $("izin-komplek").value;
+  const kamar = $("izin-kamar").value.trim();
+  const tgl = $("izin-tgl").value;
+  const pulang = $("izin-pulang").value;
+  const alasan = $("izin-alasan").value.trim();
+  const pemberi = $("izin-pemberi").value || state.petugas || "Ust. Tidak Diketahui";
+  if(!nama || !tgl || !pulang || !alasan){ alert("Harap isi semua field penting."); return; }
+  const obj = { id:"IZN_"+Date.now(), nama, komplek, kamar, tgl, pulang, alasan, pemberi, createdAt:new Date().toISOString() };
+  // send to API if available (best-effort)
+  if(API_ENDPOINT){
+    try{ fetch(API_ENDPOINT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:"izin",payload:obj})}); }catch(e){}
+  }
+  state.izin.unshift(obj); saveAll();
+  // reset form
+  $("izin-nama").value=""; $("izin-komplek").value=""; $("izin-kamar").value=""; $("izin-alasan").value="";
+  alert("Izin tersimpan.");
+}
+
+function renderIzinTable(){
+  const tbody = $("tbl-izin").querySelector("tbody");
+  tbody.innerHTML = "";
+  state.izin.forEach(d=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${esc(d.nama)}</td>
+                    <td>${esc(d.komplek||"")}</td>
+                    <td>${esc(d.kamar||"")}</td>
+                    <td>${esc(d.tgl)}</td>
+                    <td>${esc(d.pulang)}</td>
+                    <td>${esc(d.alasan)}</td>
+                    <td class="center">${d.pemberi ? `<span class="pemberi-badge">${esc(d.pemberi)}</span>` : ""}</td>
+                    <td class="center"><button onclick="editIzin('${d.id}')">✏️</button> <button onclick="delIzin('${d.id}')">🗑️</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function editIzin(id){
+  const it = state.izin.find(x=>x.id===id);
+  if(!it) return alert("Data tidak ditemukan.");
+  $("izin-nama").value = it.nama;
+  $("izin-komplek").value = it.komplek||"";
+  $("izin-kamar").value = it.kamar||"";
+  $("izin-tgl").value = it.tgl||"";
+  $("izin-pulang").value = it.pulang||"";
+  $("izin-alasan").value = it.alasan||"";
+  $("izin-pemberi").value = it.pemberi||"";
+  // remove original record (will be replaced on save)
+  state.izin = state.izin.filter(x=>x.id!==id); saveAll();
+}
+
+function delIzin(id){
+  if(!confirm("Hapus data izin ini?")) return;
+  state.izin = state.izin.filter(x=>x.id!==id); saveAll();
+}
+
+/* ------------- Kegiatan: Anak Bermasalah ------------- */
+function switchKegiatanTab(name){
+  if(name==="anak"){ show($("keg-anak")); hide($("keg-dawuh")); $("btn-anak").classList.add("active"); $("btn-dawuh").classList.remove("active"); }
+  else { hide($("keg-anak")); show($("keg-dawuh")); $("btn-anak").classList.remove("active"); $("btn-dawuh").classList.add("active"); }
+  renderKegiatan();
+}
+
+function addAnak(){
+  const nama = $("anak-nama").value.trim();
+  const komplek = $("anak-komplek").value;
+  const kamar = $("anak-kamar").value.trim();
+  const tgl = $("anak-tgl").value;
+  const pel = $("anak-pelanggaran").value.trim();
+  const status = $("anak-status").value;
+  const ket = $("anak-ket").value.trim();
+  if(!nama || !tgl || !pel) return alert("Isi Nama, tanggal, dan jenis pelanggaran.");
+  const obj = { id:"AN_"+Date.now(), nama, komplek, kamar, tgl, pelanggaran:pel, status, ket, createdAt:new Date().toISOString() };
+  if(API_ENDPOINT){ try{ fetch(API_ENDPOINT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:"anak",payload:obj})}); }catch(e){} }
+  state.anak.unshift(obj); saveAll();
+  $("anak-nama").value=""; $("anak-komplek").value=""; $("anak-kamar").value=""; $("anak-pelanggaran").value=""; $("anak-ket").value="";
+}
+
+function renderKegiatan(){
+  renderAnakTable(); renderDawuhTable(); renderIzinTable();
+}
+
+function renderAnakTable(){
+  const tbody = $("tbl-anak").querySelector("tbody"); tbody.innerHTML="";
+  const filterK = $("filter-komplek").value;
+  const filterS = $("filter-status").value;
+  state.anak.forEach(a=>{
+    if(filterK && a.komplek !== filterK) return;
+    if(filterS && ((filterS==="open" && a.status!=="open") || (filterS==="done" && a.status!=="done"))) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${esc(a.nama)}</td>
+                    <td>${esc(a.komplek||"")}</td>
+                    <td>${esc(a.kamar||"")}</td>
+                    <td>${esc(a.tgl)}</td>
+                    <td>${esc(a.pelanggaran)}</td>
+                    <td class="center">${a.status==="done"?"✅":"❌"}</td>
+                    <td>${esc(a.ket)}</td>
+                    <td class="center"><button onclick="toggleAnak('${a.id}')">${a.status==="done"?"Batal":"Selesai"}</button> <button onclick="editAnak('${a.id}')">✏️</button> <button onclick="delAnak('${a.id}')">🗑️</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleAnak(id){ const it = state.anak.find(x=>x.id===id); if(!it) return; it.status = (it.status==="done")?"open":"done"; saveAll(); }
+function editAnak(id){ const it = state.anak.find(x=>x.id===id); if(!it) return alert("Tidak ditemukan"); $("anak-nama").value=it.nama; $("anak-komplek").value=it.komplek||""; $("anak-kamar").value=it.kamar||""; $("anak-tgl").value=it.tgl||""; $("anak-pelanggaran").value=it.pelanggaran||""; $("anak-status").value=it.status||"open"; $("anak-ket").value=it.ket||""; state.anak = state.anak.filter(x=>x.id!==id); saveAll(); }
+function delAnak(id){ if(!confirm("Hapus catatan ini?")) return; state.anak = state.anak.filter(x=>x.id!==id); saveAll(); }
+
+/* ------------- Kegiatan: Dawuh ------------- */
+function addDawuh(){
+  const tgl = $("dawuh-tgl").value || new Date().toISOString().slice(0,10);
+  const sumber = $("dawuh-sumber").value;
+  const petugas = $("dawuh-petugas").value || state.petugas;
+  const isi = $("dawuh-isi").value.trim();
+  if(!isi) return alert("Isi dawuhan tidak boleh kosong.");
+  const obj = { id:"DAW_"+Date.now(), tgl, sumber, petugas, isi, status:"open", createdAt:new Date().toISOString() };
+  if(API_ENDPOINT){ try{ fetch(API_ENDPOINT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:"dawuh",payload:obj})}); }catch(e){} }
+  state.dawuh.unshift(obj); saveAll();
+  $("dawuh-isi").value=""; $("dawuh-petugas").value="";
+}
+
+function renderDawuhTable(){
+  const tbody = $("tbl-dawuh").querySelector("tbody"); tbody.innerHTML="";
+  const filterS = $("filter-status").value;
+  state.dawuh.forEach(d=>{
+    if(filterS && ((filterS==="open" && d.status!=="open") || (filterS==="done" && d.status!=="done"))) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${esc(d.tgl)}</td><td>${esc(d.sumber)}</td><td>${esc(d.isi)}</td><td>${esc(d.petugas)}</td><td class="center">${d.status==="done"?"✅":"❌"}</td><td class="center"><button onclick="toggleDawuh('${d.id}')">${d.status==="done"?"Batal":"Selesai"}</button> <button onclick="editDawuh('${d.id}')">✏️</button> <button onclick="delDawuh('${d.id}')">🗑️</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function toggleDawuh(id){ const it = state.dawuh.find(x=>x.id===id); if(!it) return; it.status = (it.status==="done")?"open":"done"; saveAll(); }
+function editDawuh(id){ const it = state.dawuh.find(x=>x.id===id); if(!it) return alert("Tidak ditemukan"); $("dawuh-tgl").value=it.tgl; $("dawuh-sumber").value=it.sumber; $("dawuh-petugas").value=it.petugas; $("dawuh-isi").value=it.isi; state.dawuh = state.dawuh.filter(x=>x.id!==id); saveAll(); }
+function delDawuh(id){ if(!confirm("Hapus dawuhan ini?")) return; state.dawuh = state.dawuh.filter(x=>x.id!==id); saveAll(); }
+
+/* ------------- Rekap / Taziran (CSV import simple) ------------- */
+function importTaziran(){
+  const f = $("file-taziran").files[0];
+  if(!f) return alert("Pilih file CSV taziran.");
+  const r = new FileReader();
+  r.onload = function(e){
+    const text = e.target.result;
+    const rows = text.split(/\r?\n/).map(r=>r.trim()).filter(r=>r);
+    if(!rows.length) return alert("File kosong.");
+    const headers = rows.shift().split(",").map(h=>h.trim().toLowerCase());
+    const parsed = rows.map(row=>{
+      const cols = row.split(",").map(c=>c.trim());
+      const obj = {};
+      headers.forEach((h,i)=> obj[h]=cols[i]||"");
+      return obj;
+    });
+    state.taz = parsed; saveAll();
+    alert("Impor taziran selesai (format sederhana).");
+    renderTazPreview();
+  };
+  r.readAsText(f,"utf-8");
+}
+
+function renderTazPreview(){
+  const out = $("rekap-output");
+  if(!state.taz.length){ out.innerHTML = "<p class='muted-2'>Belum ada data taziran.</p>"; return; }
+  const keys = Object.keys(state.taz[0]);
+  let html = "<h4>Pratinjau Taziran</h4><table><thead><tr>";
+  keys.forEach(k=> html += `<th>${esc(k)}</th>`);
+  html += "</tr></thead><tbody>";
+  state.taz.slice(0,200).forEach(r=>{ html += "<tr>"; keys.forEach(k=> html += `<td>${esc(r[k])}</td>`); html += "</tr>"; });
+  html += "</tbody></table>";
+  out.innerHTML = html;
+}
+
+function generateRekap(){
+  if(!state.taz.length) return alert("Tidak ada data taziran.");
+  const count = {};
+  state.taz.forEach(r=>{
+    const nama = (r.nama||r.Nama||r.Name||"").trim();
+    if(!nama) return;
+    count[nama] = (count[nama]||0) + 1;
+  });
+  let html = "<h4>Rekap Taziran (Frekuensi)</h4><table><thead><tr><th>Nama</th><th>Jumlah</th></tr></thead><tbody>";
+  Object.keys(count).sort((a,b)=>count[b]-count[a]).forEach(n=> html += `<tr><td>${esc(n)}</td><td>${count[n]}</td></tr>`);
+  html += "</tbody></table>";
+  $("rekap-output").innerHTML = html;
+}
+
+/* ------------- Data Santri ------------- */
+function renderDataSantri(){
+  const tbody = $("tbl-data").querySelector("tbody"); tbody.innerHTML="";
+  const uniq = {};
+  state.izin.forEach(i=>{ if(i.nama && !uniq[i.nama]) uniq[i.nama] = {komplek:i.komplek||"", kamar:i.kamar||""}; });
+  state.anak.forEach(a=>{ if(a.nama && !uniq[a.nama]) uniq[a.nama] = {komplek:a.komplek||"", kamar:a.kamar||""}; });
+  Object.keys(uniq).forEach(n=>{ const tr=document.createElement("tr"); tr.innerHTML=`<td>${esc(n)}</td><td>${esc(uniq[n].komplek)}</td><td>${esc(uniq[n].kamar)}</td>`; tbody.appendChild(tr); });
+}
+
+/* ------------- CSV Export ------------- */
+function exportCSV(kind){
+  let rows=[];
+  if(kind==="izin"){
+    rows.push(["Nama","Komplek","Kamar","TglIzin","TglPulang","Alasan","Disetujui"]);
+    state.izin.slice().forEach(a=> rows.push([a.nama,a.komplek||"",a.kamar,a.tgl,a.pulang,a.alasan,a.pemberi]));
+  } else {
+    rows.push(["Tipe","Nama/Isi","Komplek","Kamar","Tanggal","Status","Keterangan"]);
+    state.anak.forEach(a=> rows.push(["Anak",a.nama,a.komplek||"",a.kamar||"",a.tgl,a.status,a.ket||""]));
+    state.dawuh.forEach(d=> rows.push(["Dawuh",d.isi,"","",d.tgl,d.status,""]));
+  }
+  const csv = rows.map(r=> r.map(c=> `"${String(c||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download = (kind==="izin"?"izin_kamtib.csv":"kegiatan_kamtib.csv"); a.click(); URL.revokeObjectURL(url);
+}
+
+/* ------------- Stats & render all ------------- */
+function renderStats(){
+  $("stat-izin").textContent = state.izin.length;
+  $("stat-anak-open").textContent = state.anak.filter(a=>a.status!=="done").length;
+  $("stat-dawuh-open").textContent = state.dawuh.filter(d=>d.status!=="done").length;
+}
+
+function renderAll(){
+  renderIzinTable(); renderAnakTable(); renderDawuhTable(); renderDataSantri(); renderStats(); renderTazPreview();
+}
+function renderTazPreview(){ renderTazPreview = renderTazPreviewInner; renderTazPreviewInner(); }
+function renderTazPreviewInner(){ renderTazPreviewInner = ()=>{} } // placeholder, actual code above used directly
+
+/* ------------- Init on load ------------- */
+(function init(){
+  // if already logged in via session -> restore
+  if(checkSession()) return;
+  // else show login (already visible)
+})();
+
+</script>
+</body>
+</html>
